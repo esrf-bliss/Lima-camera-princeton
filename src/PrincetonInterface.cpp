@@ -478,3 +478,25 @@ void Interface::setCleanCyclesHeight(int clean_cycles_height)
 					     PicamParameter_CleanCycleHeight,
 					     clean_cycles_height_int));
 }
+
+void Interface::getFrameRate(float& frame_rate)
+{
+  DEB_MEMBER_FUNCT();
+  piflt frame_rate_float;
+  CHECK_PICAM(Picam_GetParameterFloatingPointValue(m_cam,
+						   PicamParameter_FrameRateCalculation,
+						   &frame_rate_float));
+  frame_rate = frame_rate_float;
+  DEB_RETURN() << DEB_VAR1(frame_rate);
+}
+
+void Interface::getReadoutTime(float& readout_time)
+{
+  DEB_MEMBER_FUNCT();
+  piflt readout_time_float;
+  CHECK_PICAM(Picam_GetParameterFloatingPointValue(m_cam,
+						   PicamParameter_ReadoutTimeCalculation,
+						   &readout_time_float));
+  readout_time = readout_time_float * 1e-3;
+  DEB_RETURN() << DEB_VAR1(readout_time);
+}

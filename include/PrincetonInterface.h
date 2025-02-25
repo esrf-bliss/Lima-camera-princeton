@@ -82,6 +82,9 @@ namespace lima
 
       void getCleanCyclesHeight(int&);
       void setCleanCyclesHeight(int);
+
+      void getFrameRate(float&);
+      void getReadoutTime(float&);
     private:
       void _freePixelBuffer();
       void _openCamera(const std::string& camera_serial);
