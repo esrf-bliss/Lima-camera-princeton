@@ -73,6 +73,15 @@ namespace lima
 
       void newFrameReady(const PicamAvailableData* available,
 			 const PicamAcquisitionStatus* status);
+
+      void getCleaningUntilTrigger(bool&);
+      void setCleaningUntilTrigger(bool);
+
+      void getCleanCycles(int&);
+      void setCleanCycles(int);
+
+      void getCleanCyclesHeight(int&);
+      void setCleanCyclesHeight(int);
     private:
       void _freePixelBuffer();
 

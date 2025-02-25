@@ -365,3 +365,72 @@ void Interface::_freePixelBuffer()
 #endif
   m_pixel_stream = {NULL,0};
 }
+
+
+void Interface::getCleaningUntilTrigger(bool& active)
+{
+  DEB_MEMBER_FUNCT();
+  
+  piint active_int;
+  CHECK_PICAM(Picam_GetParameterIntegerValue(m_cam,
+					     PicamParameter_CleanUntilTrigger,
+					     &active_int));
+  active = bool(active_int);
+  DEB_RETURN() << DEB_VAR1(active);
+}
+
+void Interface::setCleaningUntilTrigger(bool active)
+{
+  DEB_MEMBER_FUNCT();
+  DEB_PARAM() << DEB_VAR1(active);
+  
+  piint active_int = active;
+  CHECK_PICAM(Picam_SetParameterIntegerValue(m_cam,
+					     PicamParameter_CleanUntilTrigger,
+					     active_int));
+}
+
+void Interface::getCleanCycles(int& clean_cycles)
+{
+  DEB_MEMBER_FUNCT();
+  
+  piint clean_cycles_int;
+  CHECK_PICAM(Picam_GetParameterIntegerValue(m_cam,
+					     PicamParameter_CleanCycleCount,
+					     &clean_cycles_int));
+  clean_cycles = clean_cycles_int;
+  DEB_RETURN() << DEB_VAR1(clean_cycles);
+}
+void Interface::setCleanCycles(int clean_cycles)
+{
+  DEB_MEMBER_FUNCT();
+  DEB_PARAM() << DEB_VAR1(clean_cycles);
+  
+  piint clean_cycles_int = clean_cycles;
+  CHECK_PICAM(Picam_SetParameterIntegerValue(m_cam,
+					     PicamParameter_CleanCycleCount,
+					     clean_cycles_int));
+}
+
+void Interface::getCleanCyclesHeight(int& clean_cycles_height)
+{
+  DEB_MEMBER_FUNCT();
+  
+  piint clean_cycles_height_int;
+  CHECK_PICAM(Picam_GetParameterIntegerValue(m_cam,
+					     PicamParameter_CleanCycleHeight,
+					     &clean_cycles_height_int));
+  clean_cycles_height = clean_cycles_height_int;
+  DEB_RETURN() << DEB_VAR1(clean_cycles_height);
+}
+
+void Interface::setCleanCyclesHeight(int clean_cycles_height)
+{
+  DEB_MEMBER_FUNCT();
+  DEB_PARAM() << DEB_VAR1(clean_cycles_height);
+  
+  piint clean_cycles_height_int = clean_cycles_height;
+  CHECK_PICAM(Picam_SetParameterIntegerValue(m_cam,
+					     PicamParameter_CleanCycleHeight,
+					     clean_cycles_height_int));
+}

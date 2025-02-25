@@ -117,6 +117,18 @@ class PrincetonClass(PyTango.DeviceClass):
         }
 
     attr_list = {
+        'cleaning_until_trigger' :
+        [[PyTango.DevBoolean,
+          PyTango.SCALAR,
+          PyTango.READ_WRITE]],
+        'clean_cycles' :
+        [[PyTango.DevLong,
+          PyTango.SCALAR,
+          PyTango.READ_WRITE]],
+        'clean_cycles_height' :
+        [[PyTango.DevLong,
+          PyTango.SCALAR,
+          PyTango.READ_WRITE]],
     }
 
     def __init__(self,name) :
