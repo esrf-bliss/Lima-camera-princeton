@@ -191,7 +191,7 @@ void Interface::_openCamera(const std::string& camera_serial)
   m_cap_list.push_back(HwCap(m_det_info));
   m_cap_list.push_back(HwCap(m_sync));
   //m_cap_list.push_back(HwCap(m_bin));
-  //m_cap_list.push_back(HwCap(m_roi));
+  m_cap_list.push_back(HwCap(m_roi));
   m_cap_list.push_back(HwCap(m_shutter));
   m_cap_list.push_back(HwCap(&m_buffer_ctrl_obj));
 }
