@@ -71,6 +71,7 @@ void ShutterCtrlObj::getMode(ShutterMode& shut_mode) const {}
 void ShutterCtrlObj::setState(bool  shut_open)
 {
   DEB_MEMBER_FUNCT();
+  DEB_PARAM() << DEB_VAR1(shut_open);
   
   if(shut_open)
     {
