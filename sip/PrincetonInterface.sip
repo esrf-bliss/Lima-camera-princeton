@@ -50,6 +50,9 @@ namespace Princeton
 
     void getCleanCyclesHeight(int& /Out/);
     void setCleanCyclesHeight(int);
+
+    void getFrameRate(float& /Out/);
+    void getReadoutTime(float& /Out/);
   private:
     Interface(const Interface&);
   };

@@ -129,6 +129,14 @@ class PrincetonClass(PyTango.DeviceClass):
         [[PyTango.DevLong,
           PyTango.SCALAR,
           PyTango.READ_WRITE]],
+        'frame_rate' :
+        [[PyTango.DevFloat,
+          PyTango.SCALAR,
+          PyTango.READ]],
+        'readout_time' :
+        [[PyTango.DevFloat,
+          PyTango.SCALAR,
+          PyTango.READ]],
     }
 
     def __init__(self,name) :
