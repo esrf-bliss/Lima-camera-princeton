@@ -46,11 +46,8 @@ SyncCtrlObj::SyncCtrlObj(PicamHandle cam) :
 	  m_trigger_capability.push_back(ExtGate);
 	  m_trigger_capability.push_back(ExtStartStop);
 	  break;
-	case PicamTriggerResponse_GatePerTrigger:
-	  m_trigger_capability.push_back(ExtTrigMult);
-	  break;
 	case PicamTriggerResponse_ReadoutPerTrigger:
-	  m_trigger_capability.push_back(ExtTrigReadout);
+	  m_trigger_capability.push_back(ExtTrigMult);
 	  break;
 	case PicamTriggerResponse_StartOnSingleTrigger:
 	  m_trigger_capability.push_back(ExtTrigSingle);
@@ -114,21 +111,15 @@ void SyncCtrlObj::setTrigMode(TrigMode trig_mode)
       CHECK_PICAM(Picam_SetParameterIntegerValue(m_cam,PicamParameter_TriggerDetermination,
 						 PicamTriggerDetermination_RisingEdge));
       break;
-    case ExtTrigReadout:
+    case ExtTrigMult:
       CHECK_PICAM(Picam_SetParameterIntegerValue(m_cam,PicamParameter_TriggerResponse,
 						 PicamTriggerResponse_ReadoutPerTrigger));
       CHECK_PICAM(Picam_SetParameterIntegerValue(m_cam,PicamParameter_TriggerDetermination,
-						 PicamTriggerDetermination_RisingEdge));
+						 PicamTriggerDetermination_PositivePolarity));
       break;
     case ExtTrigSingle:
       CHECK_PICAM(Picam_SetParameterIntegerValue(m_cam,PicamParameter_TriggerResponse,
 						 PicamTriggerResponse_StartOnSingleTrigger));
-      CHECK_PICAM(Picam_SetParameterIntegerValue(m_cam,PicamParameter_TriggerDetermination,
-						 PicamTriggerDetermination_RisingEdge));
-      break;
-    case ExtTrigMult:
-      CHECK_PICAM(Picam_SetParameterIntegerValue(m_cam,PicamParameter_TriggerResponse,
-						 PicamTriggerResponse_GatePerTrigger));
       CHECK_PICAM(Picam_SetParameterIntegerValue(m_cam,PicamParameter_TriggerDetermination,
 						 PicamTriggerDetermination_RisingEdge));
       break;
