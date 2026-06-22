@@ -33,7 +33,7 @@ find_path(PICAM_INCLUDE_DIRS
   )
 find_library(PICAM_LIBRARIES
   NAMES picam
-  HINTS /opt/pleora/ebus_sdk/x86_64/lib
+  HINTS /opt/PrincetonInstruments/picam/runtime
   HINTS "/Program Files/Princeton Instruments/PICam/Libraries"
   )
 
