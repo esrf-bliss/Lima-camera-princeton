@@ -40,21 +40,21 @@
 #=============================================================================
 #
 import PyTango
-from Lima import Core
+from lima import core
 from Lima import Princeton as PrincetonAcq
-from Lima.Server import AttrHelper
+from lima.server import AttrHelper
 
 
-class Princeton(PyTango.Device_4Impl):
+class Princeton(PyTango.LatestDeviceImpl):
 
-    Core.DEB_CLASS(Core.DebModApplication, 'LimaCCDs')
+    core.DEB_CLASS(core.DebModule.DebModApplication, 'LimaCCDs')
 
 
 #------------------------------------------------------------------
 #    Device constructor
 #------------------------------------------------------------------
     def __init__(self,*args) :
-        PyTango.Device_4Impl.__init__(self,*args)
+        PyTango.LatestDeviceImpl.__init__(self,*args)
 
         self.__Attribute2FunctionBase = {
         }
@@ -70,7 +70,7 @@ class Princeton(PyTango.Device_4Impl):
 #------------------------------------------------------------------
 #    Device initialization
 #------------------------------------------------------------------
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def init_device(self):
         self.set_state(PyTango.DevState.ON)
         self.get_device_properties(self.get_device_class())
@@ -81,7 +81,7 @@ class Princeton(PyTango.Device_4Impl):
 #    Description: return a list of authorized values if any
 #    argout: DevVarStringArray
 #------------------------------------------------------------------
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def getAttrStringValueList(self, attr_name):
         #use AttrHelper
         return AttrHelper.get_attr_string_value_list(self, attr_name)
@@ -132,7 +132,7 @@ def get_control(camera_serial) :
     global _PrincetonInterface
     if _PrincetonInterface is None:
         _PrincetonInterface = PrincetonAcq.Interface(camera_serial)
-    return Core.CtControl(_PrincetonInterface)
+    return core.CtControl(_PrincetonInterface)
 
 def get_tango_specific_class_n_device():
     return PrincetonClass,Princeton

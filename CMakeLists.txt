@@ -21,7 +21,7 @@
 #  You should have received a copy of the GNU General Public License
 #  along with this program; if not, see <http://www.gnu.org/licenses/>.
 ############################################################################
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 4.0)
 
 project(princeton)
 
@@ -123,7 +123,7 @@ endif()
 
 # Binding code for python
 if(LIMA_ENABLE_PYTHON)
-  limatools_run_sip_for_camera(princeton)
+  limatools_run_sip_for_camera(princeton 2)
 endif()
 
 # Generate and install package config file and version
@@ -161,8 +161,11 @@ install(
 )
 
 if(LIMA_ENABLE_PYTHON)
-    install(FILES python/__init__.py DESTINATION "${PYTHON_SITE_PACKAGES_DIR}/Lima/Princeton")
-    if (LIMA_ENABLE_PYTANGO_SERVER)
-      add_subdirectory(tango)
-    endif()
+  install(
+    DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/python/
+    DESTINATION "$<PATH:CMAKE_PATH,NORMALIZE,${Python3_SITEARCH}/lima/princeton>"
+    )
+  if (LIMA_ENABLE_PYTANGO_SERVER)
+    add_subdirectory(tango)
+  endif()
 endif()
