@@ -39,41 +39,27 @@
 #         (c) - Bliss - ESRF
 #=============================================================================
 #
-import PyTango
+from tango import DevState
+from tango.server import Device, command, device_property
+
 from lima import core
 from Lima import Princeton as PrincetonAcq
 from lima.server import AttrHelper
 
 
-class Princeton(PyTango.LatestDeviceImpl):
+class Princeton(Device):
 
     core.DEB_CLASS(core.DebModule.DebModApplication, 'LimaCCDs')
 
-
-#------------------------------------------------------------------
-#    Device constructor
-#------------------------------------------------------------------
-    def __init__(self,*args) :
-        PyTango.LatestDeviceImpl.__init__(self,*args)
-
-        self.__Attribute2FunctionBase = {
-        }
-        
-        self.init_device()
-
-#------------------------------------------------------------------
-#    Device destructor
-#------------------------------------------------------------------
-    def delete_device(self):
-        pass
+    camera_serial = device_property(dtype=str, default_value="")
 
 #------------------------------------------------------------------
 #    Device initialization
 #------------------------------------------------------------------
     @core.DEB_MEMBER_FUNCT
     def init_device(self):
-        self.set_state(PyTango.DevState.ON)
-        self.get_device_properties(self.get_device_class())
+        Device.init_device(self)
+        self.set_state(DevState.ON)
 
 #------------------------------------------------------------------
 #    getAttrStringValueList command:
@@ -81,47 +67,11 @@ class Princeton(PyTango.LatestDeviceImpl):
 #    Description: return a list of authorized values if any
 #    argout: DevVarStringArray
 #------------------------------------------------------------------
+    @command(dtype_in=str, dtype_out=(str,))
     @core.DEB_MEMBER_FUNCT
     def getAttrStringValueList(self, attr_name):
         #use AttrHelper
         return AttrHelper.get_attr_string_value_list(self, attr_name)
-#==================================================================
-#
-#    Princeton read/write attribute methods
-#
-#==================================================================
-    def __getattr__(self,name) :
-        #use AttrHelper
-        return AttrHelper.get_attr_4u(self,name,_PrincetonInterface)
-
-
-#==================================================================
-#
-#    PrincetonClass class definition
-#
-#==================================================================
-class PrincetonClass(PyTango.DeviceClass):
-
-    class_property_list = {}
-
-    device_property_list = {
-        'camera_serial':
-        [PyTango.DevString,
-         "Camera Serial", ""],
-        }
-
-    cmd_list = {
-        'getAttrStringValueList':
-        [[PyTango.DevString, "Attribute name"],
-         [PyTango.DevVarStringArray, "Authorized String value list"]],
-        }
-
-    attr_list = {
-    }
-
-    def __init__(self,name) :
-        PyTango.DeviceClass.__init__(self,name)
-        self.set_type(name)
 
 #----------------------------------------------------------------------------
 # Plugins
@@ -135,4 +85,4 @@ def get_control(camera_serial) :
     return core.CtControl(_PrincetonInterface)
 
 def get_tango_specific_class_n_device():
-    return PrincetonClass,Princeton
+    return Princeton.TangoClassClass, Princeton
