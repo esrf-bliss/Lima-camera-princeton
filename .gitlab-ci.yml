@@ -11,10 +11,10 @@ stages:
     paths:
       - dist
 
-#build-linux:
-#  extends: .build-cpp
-#  tags:
-#    - linux
+build-linux:
+  extends: .build-cpp
+  tags:
+    - linux
 
 build-win:
   extends: .build-cpp
@@ -26,7 +26,7 @@ build-noarch:
   script:
     - conda build ./conda/tango --output-folder=dist -c conda-forge --channel=http://bcu-ci.esrf.fr/stable
   dependencies:
-#    - build-linux
+    - build-linux
     - build-win
   artifacts:
     paths:
@@ -40,7 +40,7 @@ deploy-devel:
     name: devel/$CI_COMMIT_REF_NAME
     url: http://bcu-ci.esrf.fr/devel
   dependencies:
-#    - build-linux
+    - build-linux
     - build-win
     - build-noarch
   script:
@@ -60,7 +60,7 @@ deploy-stable:
     name: production
     url: http://bcu-ci.esrf.fr/stable
   dependencies:
-#    - build-linux
+    - build-linux
     - build-win
     - build-noarch
   script:

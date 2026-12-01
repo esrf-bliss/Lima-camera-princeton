@@ -32,8 +32,13 @@ requirements:
     - picam-sdk
 
 test:
+  # libpicam aborts at load if /var/run/pits is missing (host setup),
+  # so only check the import on Windows
   imports:
-    - lima.princeton
+    - lima.princeton  # [win]
+  commands:
+    - test -f $PREFIX/lib/liblimaprinceton.so  # [linux]
+    - test -f $SP_DIR/lima/princeton/__init__.py  # [linux]
 
 about:
   home: https://github.com/esrf-bliss/Lima
