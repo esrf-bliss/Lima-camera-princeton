@@ -75,6 +75,8 @@ namespace lima
 			 const PicamAcquisitionStatus* status);
     private:
       void _freePixelBuffer();
+      void _openCamera(const std::string& camera_serial);
+      void _cleanup();
 
       bool			m_sdk_initialized;
       const PicamCameraID*	m_available_camera;

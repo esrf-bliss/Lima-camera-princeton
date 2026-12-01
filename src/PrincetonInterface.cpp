@@ -96,7 +96,24 @@ Interface::Interface(const std::string& camera_serial) :
   DEB_ALWAYS() << "Initialize PICam library";
   CHECK_PICAM(Picam_InitializeLibrary());
   m_sdk_initialized = true;
-  
+
+  // The destructor is not called if the constructor throws: release
+  // PICam here, an initialized library crashes the process at exit.
+  try
+    {
+      _openCamera(camera_serial);
+    }
+  catch(...)
+    {
+      _cleanup();
+      throw;
+    }
+}
+
+void Interface::_openCamera(const std::string& camera_serial)
+{
+  DEB_MEMBER_FUNCT();
+
   CHECK_PICAM(Picam_GetAvailableCameraIDs(&m_available_camera,
 					  &m_available_camera_number));
   if (m_available_camera_number == 0)
@@ -170,23 +187,38 @@ Interface::Interface(const std::string& camera_serial) :
 Interface::~Interface()
 {
   DEB_DESTRUCTOR();
+  _cleanup();
+}
+
+void Interface::_cleanup()
+{
+  DEB_MEMBER_FUNCT();
 
   delete m_det_info;
   delete m_sync;
   delete m_bin;
   delete m_roi;
   delete m_shutter;
-  
-  unregister_user_pointer(m_cam);
-  
+  m_det_info = NULL; m_sync = NULL; m_bin = NULL; m_roi = NULL; m_shutter = NULL;
+
   if(m_cam)
-    PicamAdvanced_CloseCameraDevice(m_cam);
+    {
+      unregister_user_pointer(m_cam);
+      PicamAdvanced_CloseCameraDevice(m_cam);
+      m_cam = NULL;
+    }
 
   if(m_available_camera)
-    Picam_DestroyCameraIDs(m_available_camera);
-  
+    {
+      Picam_DestroyCameraIDs(m_available_camera);
+      m_available_camera = NULL;
+    }
+
   if(m_sdk_initialized)
-    Picam_UninitializeLibrary();
+    {
+      Picam_UninitializeLibrary();
+      m_sdk_initialized = false;
+    }
 
   _freePixelBuffer();
 }
