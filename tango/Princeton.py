@@ -43,7 +43,7 @@ from tango import DevState
 from tango.server import Device, command, device_property
 
 from lima import core
-from Lima import Princeton as PrincetonAcq
+from lima import princeton as PrincetonAcq
 from lima.server import AttrHelper
 
 
