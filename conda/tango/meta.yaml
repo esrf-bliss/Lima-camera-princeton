@@ -24,7 +24,7 @@ requirements:
   run:
     - python
     - lima-tango-server >=1.13.0
-    - lima-camera-princeton
+    - lima-camera-princeton {{ version }}
 
 about:
   home: https://github.com/esrf-bliss/Lima

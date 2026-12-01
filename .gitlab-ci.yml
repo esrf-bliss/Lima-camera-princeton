@@ -18,6 +18,10 @@ build-linux:
 
 build-win:
   extends: .build-cpp
+  script:
+    - conda build ./conda/camera --output-folder=dist -c conda-forge --channel=http://bcu-ci.esrf.fr/stable
+    # pwsh: conda is a function, a failure would not fail the job
+    - if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   tags:
     - win
 
@@ -32,7 +36,7 @@ build-noarch:
     paths:
       - dist
   tags:
-    - win
+    - linux
 
 deploy-devel:
   stage: deploy
