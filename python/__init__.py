@@ -19,7 +19,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program; if not, see <http://www.gnu.org/licenses/>.
 ############################################################################
-from Lima import Core
+from lima import core
 
-from limaprinceton import Princeton as _P
+from lima.limaprinceton import Princeton as _P
 globals().update(_P.__dict__)

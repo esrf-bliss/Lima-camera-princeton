@@ -6,33 +6,37 @@ stages:
 .build-cpp:
   stage: build
   script:
-    - conda mambabuild ./conda/camera --output-folder=dist --channel=http://bcu-ci.esrf.fr/stable
+    - conda build ./conda/camera --output-folder=dist -c conda-forge --channel=http://bcu-ci.esrf.fr/stable
   artifacts:
     paths:
       - dist
 
-#build-linux:
-#  extends: .build-cpp
-#  tags:
-#    - linux
+build-linux:
+  extends: .build-cpp
+  tags:
+    - linux
 
 build-win:
   extends: .build-cpp
+  script:
+    - conda build ./conda/camera --output-folder=dist -c conda-forge --channel=http://bcu-ci.esrf.fr/stable
+    # pwsh: conda is a function, a failure would not fail the job
+    - if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   tags:
     - win
 
 build-noarch:
   stage: build-noarch
   script:
-    - conda mambabuild ./conda/tango --output-folder=dist --channel=http://bcu-ci.esrf.fr/stable
+    - conda build ./conda/tango --output-folder=dist -c conda-forge --channel=http://bcu-ci.esrf.fr/stable
   dependencies:
-#    - build-linux
+    - build-linux
     - build-win
   artifacts:
     paths:
       - dist
   tags:
-    - win
+    - linux
 
 deploy-devel:
   stage: deploy
@@ -40,7 +44,7 @@ deploy-devel:
     name: devel/$CI_COMMIT_REF_NAME
     url: http://bcu-ci.esrf.fr/devel
   dependencies:
-#    - build-linux
+    - build-linux
     - build-win
     - build-noarch
   script:
@@ -60,7 +64,7 @@ deploy-stable:
     name: production
     url: http://bcu-ci.esrf.fr/stable
   dependencies:
-#    - build-linux
+    - build-linux
     - build-win
     - build-noarch
   script:

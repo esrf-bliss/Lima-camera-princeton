@@ -39,41 +39,27 @@
 #         (c) - Bliss - ESRF
 #=============================================================================
 #
-import PyTango
-from Lima import Core
-from Lima import Princeton as PrincetonAcq
-from Lima.Server import AttrHelper
+from tango import DevState
+from tango.server import Device, command, device_property
+
+from lima import core
+from lima import princeton as PrincetonAcq
+from lima.server import AttrHelper
 
 
-class Princeton(PyTango.Device_4Impl):
+class Princeton(Device):
 
-    Core.DEB_CLASS(Core.DebModApplication, 'LimaCCDs')
+    core.DEB_CLASS(core.DebModule.DebModApplication, 'LimaCCDs')
 
-
-#------------------------------------------------------------------
-#    Device constructor
-#------------------------------------------------------------------
-    def __init__(self,*args) :
-        PyTango.Device_4Impl.__init__(self,*args)
-
-        self.__Attribute2FunctionBase = {
-        }
-        
-        self.init_device()
-
-#------------------------------------------------------------------
-#    Device destructor
-#------------------------------------------------------------------
-    def delete_device(self):
-        pass
+    camera_serial = device_property(dtype=str, default_value="")
 
 #------------------------------------------------------------------
 #    Device initialization
 #------------------------------------------------------------------
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def init_device(self):
-        self.set_state(PyTango.DevState.ON)
-        self.get_device_properties(self.get_device_class())
+        Device.init_device(self)
+        self.set_state(DevState.ON)
 
 #------------------------------------------------------------------
 #    getAttrStringValueList command:
@@ -81,47 +67,11 @@ class Princeton(PyTango.Device_4Impl):
 #    Description: return a list of authorized values if any
 #    argout: DevVarStringArray
 #------------------------------------------------------------------
-    @Core.DEB_MEMBER_FUNCT
+    @command(dtype_in=str, dtype_out=(str,))
+    @core.DEB_MEMBER_FUNCT
     def getAttrStringValueList(self, attr_name):
         #use AttrHelper
         return AttrHelper.get_attr_string_value_list(self, attr_name)
-#==================================================================
-#
-#    Princeton read/write attribute methods
-#
-#==================================================================
-    def __getattr__(self,name) :
-        #use AttrHelper
-        return AttrHelper.get_attr_4u(self,name,_PrincetonInterface)
-
-
-#==================================================================
-#
-#    PrincetonClass class definition
-#
-#==================================================================
-class PrincetonClass(PyTango.DeviceClass):
-
-    class_property_list = {}
-
-    device_property_list = {
-        'camera_serial':
-        [PyTango.DevString,
-         "Camera Serial", ""],
-        }
-
-    cmd_list = {
-        'getAttrStringValueList':
-        [[PyTango.DevString, "Attribute name"],
-         [PyTango.DevVarStringArray, "Authorized String value list"]],
-        }
-
-    attr_list = {
-    }
-
-    def __init__(self,name) :
-        PyTango.DeviceClass.__init__(self,name)
-        self.set_type(name)
 
 #----------------------------------------------------------------------------
 # Plugins
@@ -132,7 +82,7 @@ def get_control(camera_serial) :
     global _PrincetonInterface
     if _PrincetonInterface is None:
         _PrincetonInterface = PrincetonAcq.Interface(camera_serial)
-    return Core.CtControl(_PrincetonInterface)
+    return core.CtControl(_PrincetonInterface)
 
 def get_tango_specific_class_n_device():
-    return PrincetonClass,Princeton
+    return Princeton.TangoClassClass, Princeton
