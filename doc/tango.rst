@@ -21,7 +21,16 @@ camera_serial   No              ""              Serial number of the camera, emp
 
 Attributes
 ----------
-This camera device has no attribute.
+
+======================= ======= ======================= =========================================================
+Attribute name          RW      Type                    Description
+======================= ======= ======================= =========================================================
+cleaning_until_trigger  rw      DevBoolean              Keep cleaning the sensor while waiting for a trigger
+clean_cycles            rw      DevLong                 Number of clean cycles before an exposure
+clean_cycles_height     rw      DevLong                 Number of rows per clean cycle
+frame_rate              ro      DevFloat                Frame rate computed by the camera (Hz)
+readout_time            ro      DevFloat                Readout time computed by the camera (s)
+======================= ======= ======================= =========================================================
 
 Commands
 --------
