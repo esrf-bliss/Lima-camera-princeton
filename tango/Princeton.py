@@ -78,7 +78,7 @@ class Princeton(Device):
 #----------------------------------------------------------------------------
 _PrincetonInterface = None
 
-def get_control(camera_serial) :
+def get_control(camera_serial="") :
     global _PrincetonInterface
     if _PrincetonInterface is None:
         _PrincetonInterface = PrincetonAcq.Interface(camera_serial)

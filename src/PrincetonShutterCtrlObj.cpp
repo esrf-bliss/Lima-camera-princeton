@@ -155,7 +155,7 @@ void ShutterCtrlObj::getCloseTime(double& shut_close_time) const
   try
     {
       CHECK_PICAM(Picam_GetParameterFloatingPointValue(m_cam,
-						       PicamParameter_ShutterOpeningDelay,
+						       PicamParameter_ShutterClosingDelay,
 						       &raw_shutter_close_time));
     }
   catch(lima::Exception)

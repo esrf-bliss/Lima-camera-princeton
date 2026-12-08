@@ -23,6 +23,7 @@
 //###########################################################################
 
 #include <cmath>
+#include <cstdlib>
 
 #include "PrincetonInterface.h"
 #include "PrincetonDetInfoCtrlObj.h"
@@ -51,6 +52,14 @@ public:
 private:
   Interface& m_interface;
 };
+// PICam crashes in its static destructor if still initialized at exit
+static void _uninitPicamAtExit()
+{
+  pibln inited;
+  if(Picam_IsLibraryInitialized(&inited) == PicamError_None && inited)
+    Picam_UninitializeLibrary();
+}
+
 //Callback
 PicamError Princeton::AcquisitionUpdatedCallback(PicamHandle cam,
 						 const PicamAvailableData* available,
@@ -96,6 +105,9 @@ Interface::Interface(const std::string& camera_serial) :
   DEB_ALWAYS() << "Initialize PICam library";
   CHECK_PICAM(Picam_InitializeLibrary());
   m_sdk_initialized = true;
+  static bool atexit_registered = false;
+  if(!atexit_registered)
+    atexit_registered = std::atexit(_uninitPicamAtExit) == 0;
 
   // The destructor is not called if the constructor throws: release
   // PICam here, an initialized library crashes the process at exit.

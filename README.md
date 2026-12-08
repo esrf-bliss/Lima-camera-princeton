@@ -13,13 +13,30 @@ This is the LImA plugin for the Princeton cameras.
 
 ## Install
 
-### Camera python
+```
+conda create -n princeton -c esrf-bcu -c conda-forge lima-camera-princeton lima-camera-princeton-tango
+```
 
-conda install -c esrf-bcu lima-camera-princeton
+The PICam SDK comes as the `picam-sdk` conda package, a dependency of the plugin.
 
-### Camera tango device server
+### Linux host setup (as root, once)
 
-conda install -c tango-controls -c esrf-bcu lima-camera-princeton-tango
+```
+# PICam IPC directory
+echo "d /var/run/pits 0777 root root" > /etc/tmpfiles.d/picam.conf
+systemd-tmpfiles --create /etc/tmpfiles.d/picam.conf
+# USB access for all users
+echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="0bd7", MODE="0666"' > /etc/udev/rules.d/99-princeton.rules
+udevadm control --reload-rules && udevadm trigger
+```
+
+### Notes
+
+- Run the server in the **activated** conda environment (sets `GENICAM_ROOT_V2_4`).
+- Always run the camera with the same user account: PICam lock files in `/dev/shm`
+  and `/var/run/pits` are created with the user umask (or start it with `umask 000`).
+- Tango: `LimaCameraType` = `Princeton`; optional `camera_serial` property on the
+  Princeton device (empty: first camera found).
 
 # LImA
 
