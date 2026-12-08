@@ -1,7 +1,7 @@
 .. _camera-princeton:
 
-MyCamera
---------
+Princeton
+---------
 
 .. image:: PIXIS-CCD-camera.png
 
@@ -23,15 +23,33 @@ Documentation can be found
 Installation & Module configuration
 ````````````````````````````````````
 
-First, you need to install the SDK.
-
-Then, follow the generic instructions in :ref:`build_installation`. If using CMake directly, add the following flag:
+Install the plugin and its Tango server with conda, the PICam SDK comes as the
+``picam-sdk`` package:
 
 .. code-block:: sh
 
-  -DLIMACAMERA_PRINCETON=true
+  conda create -n princeton -c esrf-bcu -c conda-forge lima-camera-princeton lima-camera-princeton-tango
 
-For the Tango server installation, refers to :ref:`tango_installation`.
+On Linux, as root, once per host:
+
+.. code-block:: sh
+
+  # PICam IPC directory
+  echo "d /var/run/pits 0777 root root" > /etc/tmpfiles.d/picam.conf
+  systemd-tmpfiles --create /etc/tmpfiles.d/picam.conf
+  # USB access for all users
+  echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="0bd7", MODE="0666"' > /etc/udev/rules.d/99-princeton.rules
+  udevadm control --reload-rules && udevadm trigger
+
+Notes:
+
+- run the server in the **activated** conda environment (sets ``GENICAM_ROOT_V2_4``);
+- always run the camera with the same user account: PICam lock files in ``/dev/shm``
+  and ``/var/run/pits`` are created with the user umask (or start it with ``umask 000``);
+- Tango: ``LimaCameraType`` = ``Princeton``, optional ``camera_serial`` property on the
+  Princeton device (empty: first camera found).
+
+To build from source, follow :ref:`build_installation`, with CMake add ``-DLIMACAMERA_PRINCETON=true``.
 
 Initialisation and Capabilities
 ```````````````````````````````
@@ -53,10 +71,9 @@ Small example showing possible ways to initialize:
 
 .. code-block:: python
 
-  from Lima import Princeton
-  from lima import Core
+  from lima import princeton
 
-  interface = Princeton.Interface()
+  interface = princeton.Interface("")
   
 .. cpp:namespace-pop
 
@@ -86,11 +103,11 @@ This is a python code example for a simple test:
 
 .. code-block:: python
 
-  from Lima import Princeton
-  from lima import Core
+  import time
+  from lima import core, princeton
 
-  hwint = Princeton.Interface("")
-  ct = Core.CtControl(hwint)
+  hwint = princeton.Interface("")
+  ct = core.CtControl(hwint)
 
   acq = ct.acquisition()
 
@@ -104,13 +121,13 @@ This is a python code example for a simple test:
   pars.directory='/buffer/lcb18012/opisg/test_lima'
   pars.prefix='test1_'
   pars.suffix='.edf'
-  pars.fileFormat=Core.CtSaving.TIFF
-  pars.savingMode=Core.CtSaving.AutoFrame
+  pars.fileFormat=core.CtSaving.TIFF
+  pars.savingMode=core.CtSaving.AutoFrame
   saving.setParameters(pars)
 
   # now ask for 2 sec. exposure and 10 frames
   acq.setAcqExpoTime(2)
-  acq.setNbImages(10)
+  acq.setAcqNbFrames(10)
 
   ct.prepareAcq()
   ct.startAcq()
