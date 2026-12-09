@@ -53,6 +53,8 @@ RoiCtrlObj::~RoiCtrlObj()
 void RoiCtrlObj::setRoi(const Roi& set_roi)
 {
   DEB_MEMBER_FUNCT();
+  DEB_PARAM() << DEB_VAR1(set_roi);
+  
   if(set_roi.isActive())
     {
       Bin bin;
@@ -70,9 +72,20 @@ void RoiCtrlObj::setRoi(const Roi& set_roi)
       rois.roi_array = &roi;
       CHECK_PICAM(Picam_SetParameterRoisValue(m_cam, PicamParameter_Rois, &rois));
       m_roi = set_roi;
+      DEB_RETURN() << DEB_VAR1(m_roi);
     }
   else				// full frame
-    m_roi = Roi(0,0,m_rows,m_columns);
+    {
+      // reset the camera roi, it keeps the previous one otherwise
+      Bin bin;
+      m_bin.getBin(bin);
+      PicamRois rois;
+      PicamRoi roi{0,m_rows,bin.getX(),0,m_columns,bin.getY()};
+      rois.roi_count = 1;
+      rois.roi_array = &roi;
+      CHECK_PICAM(Picam_SetParameterRoisValue(m_cam, PicamParameter_Rois, &rois));
+      m_roi = Roi(0,0,m_rows,m_columns);
+    }
 }
 
 void RoiCtrlObj::getRoi(Roi &hw_roi)

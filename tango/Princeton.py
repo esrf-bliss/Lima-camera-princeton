@@ -39,12 +39,23 @@
 #         (c) - Bliss - ESRF
 #=============================================================================
 #
-from tango import DevState
-from tango.server import Device, command, device_property
+from tango import AttrWriteType, DevState
+from tango.server import Device, attribute, command, device_property
 
 from lima import core
 from lima import princeton as PrincetonAcq
 from lima.server import AttrHelper
+
+
+def _iface(self):
+    return _PrincetonInterface
+
+
+def _attr(name, dtype, access, doc, unit=""):
+    fget, fset = AttrHelper.make_fget_fset(name, _iface)
+    return attribute(name=name, dtype=dtype, access=access, unit=unit, doc=doc,
+                     fget=fget,
+                     fset=fset if access == AttrWriteType.READ_WRITE else None)
 
 
 class Princeton(Device):
@@ -72,6 +83,25 @@ class Princeton(Device):
     def getAttrStringValueList(self, attr_name):
         #use AttrHelper
         return AttrHelper.get_attr_string_value_list(self, attr_name)
+
+#------------------------------------------------------------------
+#    Attributes
+#------------------------------------------------------------------
+    cleaning_until_trigger = _attr(
+        "cleaning_until_trigger", bool, AttrWriteType.READ_WRITE,
+        "keep cleaning the sensor while waiting for a trigger")
+    clean_cycles = _attr(
+        "clean_cycles", "DevLong", AttrWriteType.READ_WRITE,
+        "number of clean cycles before an exposure")
+    clean_cycles_height = _attr(
+        "clean_cycles_height", "DevLong", AttrWriteType.READ_WRITE,
+        "number of rows per clean cycle")
+    frame_rate = _attr(
+        "frame_rate", "DevFloat", AttrWriteType.READ,
+        "frame rate computed by the camera", unit="Hz")
+    readout_time = _attr(
+        "readout_time", "DevFloat", AttrWriteType.READ,
+        "readout time computed by the camera", unit="s")
 
 #----------------------------------------------------------------------------
 # Plugins

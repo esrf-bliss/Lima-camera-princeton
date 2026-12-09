@@ -73,6 +73,18 @@ namespace lima
 
       void newFrameReady(const PicamAvailableData* available,
 			 const PicamAcquisitionStatus* status);
+
+      void getCleaningUntilTrigger(bool&);
+      void setCleaningUntilTrigger(bool);
+
+      void getCleanCycles(int&);
+      void setCleanCycles(int);
+
+      void getCleanCyclesHeight(int&);
+      void setCleanCyclesHeight(int);
+
+      void getFrameRate(float&);
+      void getReadoutTime(float&);
     private:
       void _freePixelBuffer();
       void _openCamera(const std::string& camera_serial);

@@ -41,6 +41,18 @@ namespace Princeton
     virtual void 	stopAcq();
     virtual void 	getStatus(StatusType& status /Out/);
     virtual int 	getNbHwAcquiredFrames();
+
+    void getCleaningUntilTrigger(bool& /Out/);
+    void setCleaningUntilTrigger(bool);
+
+    void getCleanCycles(int& /Out/);
+    void setCleanCycles(int);
+
+    void getCleanCyclesHeight(int& /Out/);
+    void setCleanCyclesHeight(int);
+
+    void getFrameRate(float& /Out/);
+    void getReadoutTime(float& /Out/);
   private:
     Interface(const Interface&);
   };
